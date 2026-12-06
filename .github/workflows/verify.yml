@@ -1,0 +1,16 @@
+name: Verify the AgentScope public Giky catalog toolkit
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Verify actual AgentScope MCP discovery inside a private loopback network
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u "$1" -- env "PATH=$2" python3 verify.py' bash "$USER" "$PATH"
